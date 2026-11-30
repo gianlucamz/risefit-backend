@@ -59,6 +59,8 @@ model User {
   pedidos      Order[]
   eventos      EventParticipant[]
   enderecos    Address[]
+  avaliacoes  Review[]
+comentarios Comment[]
 
   @@index([cargo])
   @@map("usuarios")
@@ -76,6 +78,7 @@ model Professional {
 
   usuario  User                  @relation(fields: [usuarioId], references: [id])
   servicos ProfessionalService[]
+  avaliacoes Review[]
 
   @@map("profissionais")
 }
@@ -165,6 +168,7 @@ model Product {
   atualizadoEm DateTime @updatedAt @map("atualizado_em")
 
   itensPedido OrderProduct[]
+  avaliacoes Review[]
 
   @@index([ativo])
   @@map("produtos")
@@ -282,4 +286,42 @@ model Address {
 
   @@index([usuarioId])
   @@map("enderecos")
+}
+
+model Review {
+  id             Int      @id @default(autoincrement())
+  usuarioId      Int      @map("usuarios_id")
+  profissionalId Int?     @map("profissionais_id")
+  produtoId      Int?     @map("produtos_id")
+  nota           Int      @db.TinyInt
+  criadoEm       DateTime @default(now()) @map("criado_em")
+  atualizadoEm   DateTime @updatedAt @map("atualizado_em")
+
+  usuario      User          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  profissional Professional? @relation(fields: [profissionalId], references: [id], onDelete: Cascade)
+  produto      Product?      @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+  comentarios  Comment[]
+
+  @@unique([usuarioId, profissionalId])
+  @@unique([usuarioId, produtoId])
+  @@index([usuarioId])
+  @@index([profissionalId])
+  @@index([produtoId])
+  @@map("avaliacoes")
+}
+
+model Comment {
+  id           Int      @id @default(autoincrement())
+  avaliacaoId  Int      @map("avaliacoes_id")
+  usuarioId    Int      @map("usuarios_id")
+  conteudo     String   @db.Text
+  criadoEm     DateTime @default(now()) @map("criado_em")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+
+  avaliacao Review @relation(fields: [avaliacaoId], references: [id], onDelete: Cascade)
+  usuario   User   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([avaliacaoId])
+  @@index([usuarioId])
+  @@map("comentarios")
 }
