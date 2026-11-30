@@ -6,10 +6,14 @@ import {
     Get,
     Param,
     ParseIntPipe,
+    Patch,
     Post,
     Query,
 } from '@nestjs/common';
-import { createReviewSchema } from './dto/create-review.dto.js';
+import {
+    createReviewSchema,
+    updateCommentSchema,
+} from './dto/create-review.dto.js';
 import { ReviewsService } from './reviews.service.js';
 
 @Controller('reviews')
@@ -44,6 +48,35 @@ export class ReviewsController {
             throw new BadRequestException(parsed.error.flatten().fieldErrors);
         }
         return this.reviewsService.criarOuAtualizar(parsed.data);
+    }
+
+    @Patch('comments/:id')
+    editarComentario(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() body: unknown,
+    ) {
+        const parsed = updateCommentSchema.safeParse(body);
+        if (!parsed.success) {
+            throw new BadRequestException(parsed.error.flatten().fieldErrors);
+        }
+        return this.reviewsService.editarComentario(
+            id,
+            parsed.data.usuarioId,
+            parsed.data.conteudo,
+            parsed.data.nota,
+        );
+    }
+
+    @Delete('comments/:id')
+    removerComentario(
+        @Param('id', ParseIntPipe) id: number,
+        @Query('usuarioId') usuarioIdRaw?: string,
+    ) {
+        const usuarioId = Number(usuarioIdRaw);
+        if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+            throw new BadRequestException('usuarioId inválido.');
+        }
+        return this.reviewsService.removerComentario(id, usuarioId);
     }
 
     @Delete(':id')

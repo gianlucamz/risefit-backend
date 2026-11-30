@@ -22,4 +22,11 @@ export const createReviewSchema = z
         },
     );
 
+export const updateCommentSchema = z.object({
+    usuarioId: z.coerce.number().int().positive(),
+    conteudo: z.string().trim().min(1, 'Informe o texto do comentário.').max(2000),
+    nota: z.coerce.number().int().min(1).max(5).optional(),
+});
+
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
+export type UpdateCommentInput = z.infer<typeof updateCommentSchema>;

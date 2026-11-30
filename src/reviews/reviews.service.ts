@@ -205,4 +205,72 @@ export class ReviewsService {
         await this.prisma.review.delete({ where: { id: reviewId } });
         return { removido: true, id: reviewId };
     }
+
+    async editarComentario(
+        commentId: number,
+        usuarioId: number,
+        conteudo: string,
+        nota?: number,
+    ) {
+        const texto = conteudo.trim();
+        if (!texto) {
+            throw new BadRequestException('O comentário não pode ficar vazio.');
+        }
+
+        const comentario = await this.prisma.comment.findUnique({
+            where: { id: commentId },
+            include: { avaliacao: true },
+        });
+
+        if (!comentario) {
+            throw new NotFoundException('Comentário não encontrado.');
+        }
+
+        if (comentario.usuarioId !== usuarioId) {
+            throw new ForbiddenException(
+                'Você só pode editar o seu próprio comentário.',
+            );
+        }
+
+        await this.prisma.$transaction(async (tx) => {
+            await tx.comment.update({
+                where: { id: commentId },
+                data: { conteudo: texto },
+            });
+
+            if (
+                nota !== undefined &&
+                Number.isInteger(nota) &&
+                nota >= 1 &&
+                nota <= 5
+            ) {
+                await tx.review.update({
+                    where: { id: comentario.avaliacaoId },
+                    data: { nota },
+                });
+            }
+        });
+
+        return { atualizado: true, id: commentId };
+    }
+
+    async removerComentario(commentId: number, usuarioId: number) {
+        const comentario = await this.prisma.comment.findUnique({
+            where: { id: commentId },
+        });
+
+        if (!comentario) {
+            throw new NotFoundException('Comentário não encontrado.');
+        }
+
+        if (comentario.usuarioId !== usuarioId) {
+            throw new ForbiddenException(
+                'Você só pode excluir o seu próprio comentário.',
+            );
+        }
+
+        await this.prisma.comment.delete({ where: { id: commentId } });
+        return { removido: true, id: commentId };
+    }
 }
+
