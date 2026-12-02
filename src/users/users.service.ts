@@ -51,6 +51,12 @@ export class UsersService {
 
       const cpfLimpo = dto.cpf?.trim() ? dto.cpf.trim() : undefined;
       const sexoLimpo = dto.sexo?.trim() ? dto.sexo.trim() : undefined;
+      const urlFotoLimpa =
+        dto.urlFoto === undefined
+          ? undefined
+          : dto.urlFoto === null || dto.urlFoto.trim() === ''
+            ? null
+            : dto.urlFoto.trim();
 
       const createdUser = await this.prisma.user.create({
         data: {
@@ -61,6 +67,7 @@ export class UsersService {
           telefone: dto.telefone,
           ...(cpfLimpo !== undefined && { cpf: cpfLimpo }),
           ...(sexoLimpo !== undefined && { sexo: sexoLimpo }),
+          ...(urlFotoLimpa !== undefined && { urlFoto: urlFotoLimpa }),
           ...(dto.cargo !== undefined && { cargo: dto.cargo }),
           ...(dto.endereco && {
             enderecos: {
@@ -207,9 +214,17 @@ export class UsersService {
       senhaAtual,
       novaSenha,
       planoId,
+      urlFoto,
       endereco,
       ...dados
     } = dto;
+
+    const urlFotoNormalizada =
+      urlFoto === undefined
+        ? undefined
+        : urlFoto === null || urlFoto.trim() === ''
+          ? null
+          : urlFoto.trim();
 
     let senhaFinalHash: string | undefined = undefined;
 
@@ -228,6 +243,9 @@ export class UsersService {
 
     const data: Prisma.UserUpdateInput = {
       ...dados,
+      ...(urlFotoNormalizada !== undefined && {
+        urlFoto: urlFotoNormalizada,
+      }),
       ...(dataNascimento !== undefined && {
         dataNascimento: new Date(dataNascimento),
       }),

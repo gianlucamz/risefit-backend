@@ -4,6 +4,21 @@ import {
   ESTADO_ATENDIMENTO,
 } from '../../common/constants/regiao-atendimento.js';
 
+const urlFotoSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) =>
+      val === '' ||
+      val.startsWith('data:image/') ||
+      val.startsWith('http://') ||
+      val.startsWith('https://') ||
+      val.startsWith('/'),
+    'URL ou imagem da foto inválida',
+  )
+  .nullable()
+  .optional();
+
 export const createUserAddressSchema = z.object({
   cep: z.string().min(8, 'CEP inválido').max(9),
   estado: z
@@ -47,6 +62,7 @@ export const createUserSchema = z.object({
   telefone: z.string().min(1, 'Telefone é obrigatório').max(20),
   cpf: z.string().max(14).optional(),
   sexo: z.string().max(20).optional(),
+  urlFoto: urlFotoSchema,
   cargo: z.enum(['ALUNO', 'PROFISSIONAL', 'ADMIN']).optional(),
   planoId: z.number().int().positive().optional(),
   endereco: createUserAddressSchema.optional(),
