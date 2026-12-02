@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import bcrypt from 'bcrypt';
 import { Prisma, SubscriptionStatus } from '../generated/prisma/client.js';
+import { ESTADO_ATENDIMENTO } from '../common/constants/regiao-atendimento.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateUserDto } from './dto/create-user.dto.js';
 import type { UpdateUserDto } from './dto/update-user.dto.js';
@@ -50,6 +51,12 @@ export class UsersService {
 
       const cpfLimpo = dto.cpf?.trim() ? dto.cpf.trim() : undefined;
       const sexoLimpo = dto.sexo?.trim() ? dto.sexo.trim() : undefined;
+      const urlFotoLimpa =
+        dto.urlFoto === undefined
+          ? undefined
+          : dto.urlFoto === null || dto.urlFoto.trim() === ''
+            ? null
+            : dto.urlFoto.trim();
 
       const createdUser = await this.prisma.user.create({
         data: {
@@ -60,12 +67,13 @@ export class UsersService {
           telefone: dto.telefone,
           ...(cpfLimpo !== undefined && { cpf: cpfLimpo }),
           ...(sexoLimpo !== undefined && { sexo: sexoLimpo }),
+          ...(urlFotoLimpa !== undefined && { urlFoto: urlFotoLimpa }),
           ...(dto.cargo !== undefined && { cargo: dto.cargo }),
           ...(dto.endereco && {
             enderecos: {
               create: {
                 cep: dto.endereco.cep,
-                estado: dto.endereco.estado,
+                estado: dto.endereco.estado || ESTADO_ATENDIMENTO,
                 cidade: dto.endereco.cidade,
                 bairro: dto.endereco.bairro,
                 rua: dto.endereco.rua,
@@ -200,8 +208,23 @@ export class UsersService {
       throw new NotFoundException('Usuário não encontrado');
     }
 
-    const { dataNascimento, senha, senhaAtual, novaSenha, planoId, ...dados } =
-      dto;
+    const {
+      dataNascimento,
+      senha,
+      senhaAtual,
+      novaSenha,
+      planoId,
+      urlFoto,
+      endereco,
+      ...dados
+    } = dto;
+
+    const urlFotoNormalizada =
+      urlFoto === undefined
+        ? undefined
+        : urlFoto === null || urlFoto.trim() === ''
+          ? null
+          : urlFoto.trim();
 
     let senhaFinalHash: string | undefined = undefined;
 
@@ -220,11 +243,29 @@ export class UsersService {
 
     const data: Prisma.UserUpdateInput = {
       ...dados,
+      ...(urlFotoNormalizada !== undefined && {
+        urlFoto: urlFotoNormalizada,
+      }),
       ...(dataNascimento !== undefined && {
         dataNascimento: new Date(dataNascimento),
       }),
       ...(senhaFinalHash !== undefined && {
         senha: senhaFinalHash,
+      }),
+      ...(endereco && {
+        enderecos: {
+          create: {
+            cep: endereco.cep,
+            estado: endereco.estado || ESTADO_ATENDIMENTO,
+            cidade: endereco.cidade,
+            bairro: endereco.bairro,
+            rua: endereco.rua,
+            numero: endereco.numero,
+            ...(endereco.complemento !== undefined && {
+              complemento: endereco.complemento,
+            }),
+          },
+        },
       }),
     };
 

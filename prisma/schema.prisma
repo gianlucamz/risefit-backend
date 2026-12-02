@@ -50,6 +50,7 @@ model User {
   telefone       String    @db.VarChar(20)
   cpf            String?   @unique @db.VarChar(14)
   sexo           String?   @db.VarChar(20)
+  urlFoto        String?   @map("url_foto") @db.LongText
   cargo          Cargo     @default(ALUNO)
   criadoEm       DateTime  @default(now()) @map("criado_em")
   atualizadoEm   DateTime  @updatedAt @map("atualizado_em")
@@ -60,7 +61,7 @@ model User {
   eventos      EventParticipant[]
   enderecos    Address[]
   avaliacoes  Review[]
-comentarios Comment[]
+  comentarios Comment[]
 
   @@index([cargo])
   @@map("usuarios")
