@@ -9,7 +9,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export class CreateProductDto {
   @IsString({ message: 'O nome do produto deve ser um texto' })
@@ -46,7 +46,14 @@ export class CreateProductDto {
   urlImagem?: string;
 
   @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') {
+      if (value.toLowerCase() === 'true') return true;
+      if (value.toLowerCase() === 'false') return false;
+    }
+    return value;
+  })
   @IsBoolean({ message: 'O status ativo deve ser um valor booleano' })
   ativo?: boolean;
 }
-
