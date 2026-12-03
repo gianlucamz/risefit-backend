@@ -11,7 +11,7 @@ import type { UpdateProductDto } from './dto/update-product.dto.js';
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   private validateId(id: number): number {
     if (!Number.isSafeInteger(id) || id <= 0) {
@@ -37,6 +37,7 @@ export class ProductsService {
         data: {
           nome: dto.nome.trim(),
           ...(descricao !== undefined && { descricao }),
+          ...(dto.categoria !== undefined && { categoria: dto.categoria }),
           preco: new Prisma.Decimal(dto.preco),
           ...(dto.estoque !== undefined && { estoque: dto.estoque }),
           ...(urlImagem !== undefined && { urlImagem }),
@@ -80,13 +81,15 @@ export class ProductsService {
 
     await this.findOne(productId);
 
-    const { preco, nome, descricao, urlImagem, ...dados } = dto;
+    const { preco, nome, descricao, urlImagem, categoria, ativo, ...dados } = dto;
     const descricaoNormalizada = this.normalizeOptionalText(descricao);
     const urlImagemNormalizada = this.normalizeOptionalText(urlImagem);
 
     const data: Prisma.ProductUpdateInput = {
       ...dados,
       ...(nome !== undefined && { nome: nome.trim() }),
+      ...(categoria !== undefined && { categoria }),
+      ...(ativo !== undefined && { ativo }),
       ...(descricaoNormalizada !== undefined && {
         descricao: descricaoNormalizada,
       }),

@@ -1,7 +1,11 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-import { PrismaClient, Cargo } from '../src/generated/prisma/client.js';
+import {
+  PrismaClient,
+  Cargo,
+  ProductCategory,
+} from '../src/generated/prisma/client.js';
 import { seedProfissionais } from './seed-profissionais.js';
 import { seedTreinosABCDE } from './seed-treinos.js';
 
@@ -163,6 +167,7 @@ async function main() {
       nome: 'Whey Protein Concentrado RiseFit 900g',
       descricao:
         'Proteína concentrada de rápida absorção com 24g de proteína por porção para recuperação e ganho de massa muscular.',
+      categoria: ProductCategory.SUPLEMENTOS,
       preco: 129.9,
       estoque: 35,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Whey+Protein+900g',
@@ -173,6 +178,7 @@ async function main() {
       nome: 'Creatina Monohidratada Pura 300g',
       descricao:
         'Creatina 100% pura micronizada para aumento de força, explosão muscular e desempenho nos treinos.',
+      categoria: ProductCategory.SUPLEMENTOS,
       preco: 89.9,
       estoque: 50,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Creatina+300g',
@@ -183,6 +189,7 @@ async function main() {
       nome: 'Pré-Treino Rise Energy 300g',
       descricao:
         'Fórmula com cafeína, beta-alanina e taurina para foco, energia e resistência durante treinos intensos.',
+      categoria: ProductCategory.SUPLEMENTOS,
       preco: 109.9,
       estoque: 25,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Pre-Treino+300g',
@@ -193,6 +200,7 @@ async function main() {
       nome: 'Coqueteleira Térmica RiseFit 600ml',
       descricao:
         'Coqueteleira resistente livre de BPA com misturador interno e tampa antivazamento.',
+      categoria: ProductCategory.ACESSORIOS,
       preco: 39.9,
       estoque: 60,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Coqueteleira+600ml',
@@ -203,6 +211,7 @@ async function main() {
       nome: 'Camiseta Dry-Fit Oficial RiseFit',
       descricao:
         'Tecido leve e respirável de secagem rápida para máxima mobilidade dentro e fora da academia.',
+      categoria: ProductCategory.ROUPAS,
       preco: 74.9,
       estoque: 40,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Camiseta+Dry-Fit',
@@ -213,6 +222,7 @@ async function main() {
       nome: 'Faixa Elástica Mini Band Kit (3 Intensidades)',
       descricao:
         'Kit com três faixas de resistência leve, média e forte ideal para mobilidade, aquecimento e treino funcional.',
+      categoria: ProductCategory.ACESSORIOS,
       preco: 49.9,
       estoque: 30,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Mini+Band+Kit',
@@ -223,6 +233,7 @@ async function main() {
       nome: 'BCAA 2:1:1 em Cápsulas 120un',
       descricao:
         'Aminoácidos de cadeia ramificada para suporte à recuperação muscular após treinos intensos.',
+      categoria: ProductCategory.SUPLEMENTOS,
       preco: 64.9,
       estoque: 45,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=BCAA+120+Caps',
@@ -233,6 +244,7 @@ async function main() {
       nome: 'Glutamina Micronizada Pura 300g',
       descricao:
         'L-glutamina pura para recuperação muscular e suporte ao sistema imunológico em rotinas pesadas.',
+      categoria: ProductCategory.SUPLEMENTOS,
       preco: 79.9,
       estoque: 32,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Glutamina+300g',
@@ -243,6 +255,7 @@ async function main() {
       nome: 'Multivitamínico Diário RiseFit 60 Cápsulas',
       descricao:
         'Blend completo de vitaminas e minerais essenciais para energia, imunidade e bem-estar diário.',
+      categoria: ProductCategory.SUPLEMENTOS,
       preco: 54.9,
       estoque: 55,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Multivitaminico',
@@ -253,6 +266,7 @@ async function main() {
       nome: 'Barra Proteica Caixa com 12 Unidades',
       descricao:
         'Snacks práticos ricos em proteínas e fibras para o pós-treino ou lanche rápido no dia a dia.',
+      categoria: ProductCategory.SUPLEMENTOS,
       preco: 94.9,
       estoque: 28,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Barras+Proteicas',
@@ -263,6 +277,7 @@ async function main() {
       nome: 'Regata Esportiva Performance Preta',
       descricao:
         'Modelagem cavada e tecido leve ideal para treinos de musculação e dias mais quentes.',
+      categoria: ProductCategory.ROUPAS,
       preco: 69.9,
       estoque: 38,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Regata+Performance',
@@ -273,6 +288,7 @@ async function main() {
       nome: 'Bermuda Treino Masculina com Bolsos',
       descricao:
         'Bermuda flexível com cós ajustável e bolsos funcionais para liberdade de movimento.',
+      categoria: ProductCategory.ROUPAS,
       preco: 84.9,
       estoque: 24,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Bermuda+Treino',
@@ -283,6 +299,7 @@ async function main() {
       nome: 'Straps de Pegada Acolchoados (Par)',
       descricao:
         'Faixas de elevação com apoio acolchoado para exercícios de puxada, remada e levantamento terra.',
+      categoria: ProductCategory.ACESSORIOS,
       preco: 44.9,
       estoque: 34,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Straps+Pegada',
@@ -293,6 +310,7 @@ async function main() {
       nome: 'Corda de Pular Velocidade Cabo de Aço',
       descricao:
         'Corda ajustável com rolamentos rápidos para cardio, agilidade e condicionamento físico.',
+      categoria: ProductCategory.ACESSORIOS,
       preco: 34.9,
       estoque: 42,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Corda+de+Pular',
@@ -303,6 +321,7 @@ async function main() {
       nome: 'Rolo de Liberação Miofascial 33cm',
       descricao:
         'Foam roller texturizado para massagem muscular, alívio de tensões e mobilidade.',
+      categoria: ProductCategory.ACESSORIOS,
       preco: 69.9,
       estoque: 20,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Rolo+Miofascial',
@@ -313,6 +332,7 @@ async function main() {
       nome: 'Mochila Esportiva RiseFit 35L',
       descricao:
         'Mochila espaçosa com compartimento para calçados e itens de treino para levar tudo com organização.',
+      categoria: ProductCategory.BOLSAS_E_MOCHILAS,
       preco: 159.9,
       estoque: 18,
       urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Mochila+35L',
@@ -334,6 +354,7 @@ async function main() {
       update: {
         nome: product.nome,
         descricao: product.descricao,
+        categoria: product.categoria,
         preco: product.preco,
         estoque: product.estoque,
         urlImagem: product.urlImagem,
@@ -343,6 +364,7 @@ async function main() {
         id: product.id,
         nome: product.nome,
         descricao: product.descricao,
+        categoria: product.categoria,
         preco: product.preco,
         estoque: product.estoque,
         urlImagem: product.urlImagem,
@@ -351,7 +373,7 @@ async function main() {
     });
 
     console.log(
-      `✅ Produto configurado: ${seededProduct.nome} [R$ ${Number(seededProduct.preco).toFixed(2)} | Estoque: ${seededProduct.estoque}]`,
+      `✅ Produto configurado: ${seededProduct.nome} [${seededProduct.categoria} | R$ ${Number(seededProduct.preco).toFixed(2)} | Estoque: ${seededProduct.estoque}]`,
     );
   }
 

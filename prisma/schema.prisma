@@ -46,6 +46,14 @@ enum WorkoutRecordType {
   CARDIO
 }
 
+enum ProductCategory {
+  ROUPAS
+  SUPLEMENTOS
+  ACESSORIOS
+  CALCADOS
+  BOLSAS_E_MOCHILAS
+}
+
 model User {
   id               Int       @id @default(autoincrement())
   nome             String    @db.VarChar(100)
@@ -167,20 +175,22 @@ model Subscription {
 }
 
 model Product {
-  id           Int      @id @default(autoincrement())
-  nome         String   @db.VarChar(150)
-  descricao    String?  @db.Text
-  preco        Decimal  @db.Decimal(9, 2)
-  estoque      Int      @default(0)
-  urlImagem    String?  @map("url_imagem") @db.VarChar(255)
-  ativo        Boolean  @default(true)
-  criadoEm     DateTime @default(now()) @map("criado_em")
-  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+  id           Int             @id @default(autoincrement())
+  nome         String          @db.VarChar(150)
+  descricao    String?         @db.Text
+  categoria    ProductCategory @default(ACESSORIOS)
+  preco        Decimal         @db.Decimal(9, 2)
+  estoque      Int             @default(0)
+  urlImagem    String?         @map("url_imagem") @db.VarChar(255)
+  ativo        Boolean         @default(true)
+  criadoEm     DateTime        @default(now()) @map("criado_em")
+  atualizadoEm DateTime        @updatedAt @map("atualizado_em")
 
   itensPedido OrderProduct[]
   avaliacoes  Review[]
 
   @@index([ativo])
+  @@index([categoria])
   @@map("produtos")
 }
 
