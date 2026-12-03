@@ -163,3 +163,106 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+// ==========================================
+// 5. Seed de Produtos da Loja RiseFit
+// ==========================================
+console.log('\n🛒 Povoando Produtos da Loja...');
+
+const productsToSeed = [
+  {
+    id: 1,
+    nome: 'Whey Protein Concentrado RiseFit 900g',
+    descricao:
+      'Proteína concentrada de rápida absorção com 24g de proteína por porção para recuperação e ganho de massa muscular.',
+    preco: 129.9,
+    estoque: 35,
+    urlImagem: null,
+    ativo: true,
+  },
+  {
+    id: 2,
+    nome: 'Creatina Monohidratada Pura 300g',
+    descricao:
+      'Creatina 100% pura micronizada para aumento de força, explosão muscular e desempenho nos treinos.',
+    preco: 89.9,
+    estoque: 50,
+    urlImagem: null,
+    ativo: true,
+  },
+  {
+    id: 3,
+    nome: 'Pré-Treino Rise Energy 300g',
+    descricao:
+      'Fórmula com cafeína, beta-alanina e taurina para foco, energia e resistência durante treinos intensos.',
+    preco: 109.9,
+    estoque: 25,
+    urlImagem: null,
+    ativo: true,
+  },
+  {
+    id: 4,
+    nome: 'Coqueteleira Térmica RiseFit 600ml',
+    descricao:
+      'Coqueteleira resistente livre de BPA com misturador interno e tampa antivazamento.',
+    preco: 39.9,
+    estoque: 60,
+    urlImagem: null,
+    ativo: true,
+  },
+  {
+    id: 5,
+    nome: 'Camiseta Dry-Fit Oficial RiseFit',
+    descricao:
+      'Tecido leve e respirável de secagem rápida para máxima mobilidade dentro e fora da academia.',
+    preco: 74.9,
+    estoque: 40,
+    urlImagem: null,
+    ativo: true,
+  },
+  {
+    id: 6,
+    nome: 'Faixa Elástica Mini Band Kit (3 Intensidades)',
+    descricao:
+      'Kit com três faixas de resistência leve, média e forte ideal para mobilidade, aquecimento e treino funcional.',
+    preco: 49.9,
+    estoque: 30,
+    urlImagem: null,
+    ativo: true,
+  },
+];
+
+for (const product of productsToSeed) {
+  const existingProduct = await prisma.product.findFirst({
+    where: {
+      OR: [{ id: product.id }, { nome: product.nome }],
+    },
+  });
+
+  const targetId = existingProduct ? existingProduct.id : product.id;
+
+  const seededProduct = await prisma.product.upsert({
+    where: { id: targetId },
+    update: {
+      nome: product.nome,
+      descricao: product.descricao,
+      preco: product.preco,
+      estoque: product.estoque,
+      urlImagem: product.urlImagem,
+      ativo: product.ativo,
+    },
+    create: {
+      id: product.id,
+      nome: product.nome,
+      descricao: product.descricao,
+      preco: product.preco,
+      estoque: product.estoque,
+      urlImagem: product.urlImagem,
+      ativo: product.ativo,
+    },
+  });
+
+  console.log(
+    `✅ Produto configurado: ${seededProduct.nome} [R$ ${Number(seededProduct.preco).toFixed(2)} | Estoque: ${seededProduct.estoque}]`,
+  );
+}

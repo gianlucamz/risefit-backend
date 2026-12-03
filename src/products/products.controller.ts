@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
   ParseIntPipe,
   ValidationPipe,
   UsePipes,
@@ -25,8 +26,8 @@ export class ProductsController {
   }
 
   @Get()
-  findAll() {
-    return this.productsService.findAll();
+  findAll(@Query('incluirInativos') incluirInativos?: string) {
+    return this.productsService.findAll(incluirInativos === 'true');
   }
 
   @Get(':id')
@@ -47,4 +48,3 @@ export class ProductsController {
     return this.productsService.remove(id);
   }
 }
-

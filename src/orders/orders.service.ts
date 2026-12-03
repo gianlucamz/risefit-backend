@@ -34,7 +34,7 @@ const orderInclude = {
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   private validateId(id: number): number {
     if (!Number.isSafeInteger(id) || id <= 0) {
@@ -104,11 +104,8 @@ export class OrdersService {
         );
       }
 
-      const unitPrice =
-        item.precoUnitario !== undefined
-          ? new Prisma.Decimal(item.precoUnitario)
-          : product.preco;
-
+      // Preço sempre calculado no servidor com base no cadastro atual do produto
+      const unitPrice = product.preco;
       const subtotal = unitPrice.mul(item.quantidade);
       total = total.add(subtotal);
 
@@ -123,14 +120,25 @@ export class OrdersService {
     try {
       return await this.prisma.$transaction(async (tx) => {
         for (const item of dto.itens) {
-          await tx.product.update({
-            where: { id: item.produtoId },
+          const updated = await tx.product.updateMany({
+            where: {
+              id: item.produtoId,
+              ativo: true,
+              estoque: { gte: item.quantidade },
+            },
             data: {
               estoque: {
                 decrement: item.quantidade,
               },
             },
           });
+
+          if (updated.count === 0) {
+            const latestProduct = productMap.get(item.produtoId);
+            throw new BadRequestException(
+              `Estoque insuficiente para o produto "${latestProduct?.nome ?? item.produtoId}"`,
+            );
+          }
         }
 
         return await tx.order.create({
@@ -263,20 +271,7 @@ export class OrdersService {
             );
           }
 
-          if (
-            targetStatus !== OrderStatus.CANCELADO &&
-            product.estoque < item.quantidade
-          ) {
-            throw new BadRequestException(
-              `Estoque insuficiente para o produto "${product.nome}". Disponível: ${product.estoque}, Solicitado: ${item.quantidade}`,
-            );
-          }
-
-          const unitPrice =
-            item.precoUnitario !== undefined
-              ? new Prisma.Decimal(item.precoUnitario)
-              : product.preco;
-
+          const unitPrice = product.preco;
           const subtotal = unitPrice.mul(item.quantidade);
           newTotal = newTotal.add(subtotal);
 
@@ -289,10 +284,20 @@ export class OrdersService {
           });
 
           if (targetStatus !== OrderStatus.CANCELADO) {
-            await tx.product.update({
-              where: { id: item.produtoId },
+            const updated = await tx.product.updateMany({
+              where: {
+                id: item.produtoId,
+                ativo: true,
+                estoque: { gte: item.quantidade },
+              },
               data: { estoque: { decrement: item.quantidade } },
             });
+
+            if (updated.count === 0) {
+              throw new BadRequestException(
+                `Estoque insuficiente para o produto "${product.nome}"`,
+              );
+            }
           }
         }
 
@@ -325,20 +330,20 @@ export class OrdersService {
           }
         } else if (currentOrder.status === OrderStatus.CANCELADO) {
           for (const item of currentOrder.itens) {
-            const product = await tx.product.findUnique({
-              where: { id: item.produtoId },
-            });
-
-            if (!product || product.estoque < item.quantidade) {
-              throw new BadRequestException(
-                `Estoque insuficiente para reativar o produto "${product?.nome ?? item.produtoId}"`,
-              );
-            }
-
-            await tx.product.update({
-              where: { id: item.produtoId },
+            const updated = await tx.product.updateMany({
+              where: {
+                id: item.produtoId,
+                ativo: true,
+                estoque: { gte: item.quantidade },
+              },
               data: { estoque: { decrement: item.quantidade } },
             });
+
+            if (updated.count === 0) {
+              throw new BadRequestException(
+                `Estoque insuficiente para reativar o produto #${item.produtoId}`,
+              );
+            }
           }
         }
       }
