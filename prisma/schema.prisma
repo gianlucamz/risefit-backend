@@ -41,27 +41,36 @@ enum ExerciseLevel {
   AVANCADO
 }
 
-model User {
-  id             Int       @id @default(autoincrement())
-  nome           String    @db.VarChar(100)
-  email          String    @unique @db.VarChar(150)
-  senha          String    @db.VarChar(255)
-  dataNascimento DateTime  @map("data_nascimento") @db.Date
-  telefone       String    @db.VarChar(20)
-  cpf            String?   @unique @db.VarChar(14)
-  sexo           String?   @db.VarChar(20)
-  urlFoto        String?   @map("url_foto") @db.LongText
-  cargo          Cargo     @default(ALUNO)
-  criadoEm       DateTime  @default(now()) @map("criado_em")
-  atualizadoEm   DateTime  @updatedAt @map("atualizado_em")
+enum WorkoutRecordType {
+  TREINO
+  CARDIO
+}
 
-  profissional Professional?
-  assinaturas  Subscription[]
-  pedidos      Order[]
-  eventos      EventParticipant[]
-  enderecos    Address[]
-  avaliacoes  Review[]
-  comentarios Comment[]
+model User {
+  id               Int       @id @default(autoincrement())
+  nome             String    @db.VarChar(100)
+  email            String    @unique @db.VarChar(150)
+  senha            String    @db.VarChar(255)
+  dataNascimento   DateTime  @map("data_nascimento") @db.Date
+  telefone         String    @db.VarChar(20)
+  cpf              String?   @unique @db.VarChar(14)
+  sexo             String?   @db.VarChar(20)
+  urlFoto          String?   @map("url_foto") @db.LongText
+  cargo            Cargo     @default(ALUNO)
+  criadoEm         DateTime  @default(now()) @map("criado_em")
+  atualizadoEm     DateTime  @updatedAt @map("atualizado_em")
+  pesoKg           Decimal?  @map("peso_kg") @db.Decimal(5, 1)
+  pesoAtualizadoEm DateTime? @map("peso_atualizado_em")
+
+  profissional    Professional?
+  assinaturas     Subscription[]
+  pedidos         Order[]
+  eventos         EventParticipant[]
+  enderecos       Address[]
+  avaliacoes      Review[]
+  comentarios     Comment[]
+  planosTreino    WorkoutPlan[]
+  registrosTreino ProgressRecord[]
 
   @@index([cargo])
   @@map("usuarios")
@@ -77,8 +86,8 @@ model Professional {
   criadoEm       DateTime @default(now()) @map("criado_em")
   atualizadoEm   DateTime @updatedAt @map("atualizado_em")
 
-  usuario  User                  @relation(fields: [usuarioId], references: [id])
-  servicos ProfessionalService[]
+  usuario    User                  @relation(fields: [usuarioId], references: [id])
+  servicos   ProfessionalService[]
   avaliacoes Review[]
 
   @@map("profissionais")
@@ -169,7 +178,7 @@ model Product {
   atualizadoEm DateTime @updatedAt @map("atualizado_em")
 
   itensPedido OrderProduct[]
-  avaliacoes Review[]
+  avaliacoes  Review[]
 
   @@index([ativo])
   @@map("produtos")
@@ -254,7 +263,7 @@ model EventParticipant {
 }
 
 model Exercise {
-  id            BigInt        @id @default(autoincrement())
+  id            Int           @id @default(autoincrement())
   nome          String        @db.VarChar(150)
   grupoMuscular String        @map("grupo_muscular") @db.VarChar(100)
   descricao     String?       @db.Text
@@ -265,6 +274,8 @@ model Exercise {
   ativo         Boolean       @default(true)
   criadoEm      DateTime      @default(now()) @map("criado_em")
   atualizadoEm  DateTime      @updatedAt @map("atualizado_em")
+
+  planosTreino WorkoutPlanExercise[]
 
   @@index([grupoMuscular])
   @@index([nivel])
@@ -325,4 +336,66 @@ model Comment {
   @@index([avaliacaoId])
   @@index([usuarioId])
   @@map("comentarios")
+}
+
+model WorkoutPlan {
+  id           Int      @id @default(autoincrement())
+  usuarioId    Int      @map("usuarios_id")
+  nome         String   @db.VarChar(150)
+  descricao    String?  @db.Text
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now()) @map("criado_em")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+
+  usuario                User                    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  exercicios             WorkoutPlanExercise[]
+  progressRecords ProgressRecord[]
+
+  @@index([usuarioId])
+  @@index([ativo])
+  @@map("planos_treino")
+}
+
+model WorkoutPlanExercise {
+  id            Int     @id @default(autoincrement())
+  planoTreinoId Int     @map("planos_treino_id")
+  exercicioId   Int     @map("exercicios_id")
+  dia           Int     @default(1)
+  tituloDia     String? @map("titulo_dia") @db.VarChar(100)
+  ordem         Int     @default(1)
+  series        Int     @default(3)
+  repeticoes    String  @db.VarChar(50)
+  carga         String? @db.VarChar(50)
+  descansoSeg   Int?    @map("descanso_seg")
+  observacoes   String? @db.Text
+
+  planoTreino WorkoutPlan @relation(fields: [planoTreinoId], references: [id], onDelete: Cascade)
+  exercicio   Exercise    @relation(fields: [exercicioId], references: [id], onDelete: Restrict)
+
+  @@unique([planoTreinoId, dia, exercicioId, ordem])
+  @@index([planoTreinoId, dia])
+  @@index([planoTreinoId])
+  @@index([exercicioId])
+  @@map("planos_treino_exercicios")
+}
+
+model ProgressRecord {
+  id           Int               @id @default(autoincrement())
+  usuarioId    Int               @map("usuarios_id")
+  planoId      Int?              @map("planos_treino_id")
+  dia          Int?
+  codigoTreino String?           @map("codigo_treino") @db.VarChar(100)
+  tipo         WorkoutRecordType @default(TREINO)
+  duracaoSeg   Int               @default(0) @map("duracao_seg")
+  caloriasKcal Int               @default(0) @map("calorias_kcal")
+  chaveSemana  String            @map("chave_semana") @db.VarChar(10)
+  concluidoEm  DateTime          @default(now()) @map("concluido_em")
+  criadoEm     DateTime          @default(now()) @map("criado_em")
+
+  usuario User         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  plano   WorkoutPlan? @relation(fields: [planoId], references: [id], onDelete: SetNull)
+
+  @@index([usuarioId, chaveSemana])
+  @@index([usuarioId, concluidoEm])
+  @@map("registros_treino_semana")
 }
