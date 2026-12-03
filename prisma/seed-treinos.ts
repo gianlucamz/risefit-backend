@@ -29,7 +29,7 @@ interface DiaTreinoSeed {
   exercicios: ExercicioTreinoSeed[];
 }
 
-const NOME_PLANO_ABCDE = 'Plano de Treino Semanal — 5 Dias (ABCDE)';
+const NOME_PLANO_ABCDE = 'Plano de Treino Semanal — 5 Dias';
 const DESCRICAO_PLANO_ABCDE =
   'Plano de treino estruturado em 5 dias (5 exercícios por dia) com foco em força e hipertrofia.';
 
