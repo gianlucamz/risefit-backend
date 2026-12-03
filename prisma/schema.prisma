@@ -351,6 +351,8 @@ model WorkoutPlanExercise {
   id            Int     @id @default(autoincrement())
   planoTreinoId Int     @map("planos_treino_id")
   exercicioId   Int     @map("exercicios_id")
+  dia           Int     @default(1)
+  tituloDia     String? @map("titulo_dia") @db.VarChar(100)
   ordem         Int     @default(1)
   series        Int     @default(3)
   repeticoes    String  @db.VarChar(50)
@@ -361,7 +363,8 @@ model WorkoutPlanExercise {
   planoTreino WorkoutPlan @relation(fields: [planoTreinoId], references: [id], onDelete: Cascade)
   exercicio   Exercise    @relation(fields: [exercicioId], references: [id], onDelete: Restrict)
 
-  @@unique([planoTreinoId, exercicioId, ordem])
+  @@unique([planoTreinoId, dia, exercicioId, ordem])
+  @@index([planoTreinoId, dia])
   @@index([planoTreinoId])
   @@index([exercicioId])
   @@map("planos_treino_exercicios")

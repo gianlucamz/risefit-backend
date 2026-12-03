@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient, Cargo } from '../src/generated/prisma/client.js';
 import { seedProfissionais } from './seed-profissionais.js';
+import { seedTreinosABCDE } from './seed-treinos.js';
 
 if (!process.env.DATABASE_URL) {
   throw new Error('A variável de ambiente DATABASE_URL não foi definida.');
@@ -145,6 +146,11 @@ async function main() {
   // 3. Seed de Profissionais
   // ==========================================
   await seedProfissionais(prisma);
+
+  // ==========================================
+  // 4. Seed de Exercícios e Treinos ABCDE
+  // ==========================================
+  await seedTreinosABCDE(prisma);
 
   console.log('\n✨ Seed finalizado com sucesso!');
 }
