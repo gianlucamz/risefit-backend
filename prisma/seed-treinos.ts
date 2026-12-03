@@ -22,15 +22,21 @@ interface ExercicioTreinoSeed {
   observacoes: string;
 }
 
-interface PlanoTreinoSeed {
-  nome: string;
+interface DiaTreinoSeed {
+  dia: number;
+  tituloDia: string;
   descricao: string;
   exercicios: ExercicioTreinoSeed[];
 }
 
-const PLANOS_TREINO_ABCDE: PlanoTreinoSeed[] = [
+const NOME_PLANO_ABCDE = 'Plano de Treino Semanal — 5 Dias (ABCDE)';
+const DESCRICAO_PLANO_ABCDE =
+  'Plano de treino estruturado em 5 dias (5 exercícios por dia) com foco em força e hipertrofia.';
+
+const DIAS_TREINO_ABCDE: DiaTreinoSeed[] = [
   {
-    nome: 'Treino A — Peitoral e Tríceps',
+    dia: 1,
+    tituloDia: 'Peitoral e Tríceps',
     descricao:
       'Divisão ABCDE (Dia 1): foco em força e hipertrofia de peitoral e tríceps.',
     exercicios: [
@@ -112,7 +118,8 @@ const PLANOS_TREINO_ABCDE: PlanoTreinoSeed[] = [
     ],
   },
   {
-    nome: 'Treino B — Costas e Bíceps',
+    dia: 2,
+    tituloDia: 'Costas e Bíceps',
     descricao:
       'Divisão ABCDE (Dia 2): puxadas verticais e horizontais para dorsais acompanhadas de bíceps.',
     exercicios: [
@@ -194,7 +201,8 @@ const PLANOS_TREINO_ABCDE: PlanoTreinoSeed[] = [
     ],
   },
   {
-    nome: 'Treino C — Pernas (Ênfase em Quadríceps)',
+    dia: 3,
+    tituloDia: 'Pernas (Ênfase em Quadríceps)',
     descricao:
       'Divisão ABCDE (Dia 3): treino de membros inferiores com foco em quadríceps e panturrilhas.',
     exercicios: [
@@ -276,7 +284,8 @@ const PLANOS_TREINO_ABCDE: PlanoTreinoSeed[] = [
     ],
   },
   {
-    nome: 'Treino D — Ombros e Abdômen',
+    dia: 4,
+    tituloDia: 'Ombros e Abdômen',
     descricao:
       'Divisão ABCDE (Dia 4): desenvolvimento completo das porções do deltoide, trapézio e core.',
     exercicios: [
@@ -358,7 +367,8 @@ const PLANOS_TREINO_ABCDE: PlanoTreinoSeed[] = [
     ],
   },
   {
-    nome: 'Treino E — Posterior de Coxa e Glúteos',
+    dia: 5,
+    tituloDia: 'Posterior de Coxa e Glúteos',
     descricao:
       'Divisão ABCDE (Dia 5): ênfase em cadeia posterior (isquiotibiais, glúteos e panturrilha).',
     exercicios: [
@@ -442,7 +452,14 @@ const PLANOS_TREINO_ABCDE: PlanoTreinoSeed[] = [
   },
 ];
 
+const USUARIO_ID_ALVO = 2;
+
 async function obterOuCriarUsuarioAlvo(prisma: PrismaClient) {
+  const usuarioAlvo = await prisma.user.findUnique({
+    where: { id: USUARIO_ID_ALVO },
+  });
+  if (usuarioAlvo) return usuarioAlvo;
+
   const alunoPreferencial = await prisma.user.findUnique({
     where: { email: 'carlos.aluno@risefit.com' },
   });
@@ -475,19 +492,23 @@ async function obterOuCriarUsuarioAlvo(prisma: PrismaClient) {
 }
 
 export async function seedTreinosABCDE(prisma: PrismaClient) {
-  console.log('\n💪 Povoando Exercícios e Planos de Treino (ABCDE)...');
+  console.log('\n💪 Povoando Exercícios e Plano de Treino (ABCDE)...');
 
   const usuarioAlvo = await obterOuCriarUsuarioAlvo(prisma);
   console.log(
     `👤 Usuário vinculado aos treinos: ID ${usuarioAlvo.id} | ${usuarioAlvo.nome} (${usuarioAlvo.email})`,
   );
 
-  let totalExercicios = 0;
+  const exerciciosDoPlano: {
+    exercicioId: number;
+    dia: number;
+    tituloDia: string;
+    ordem: number;
+    item: ExercicioTreinoSeed;
+  }[] = [];
 
-  for (const planoSeed of PLANOS_TREINO_ABCDE) {
-    const exerciciosSalvos: { id: number; item: ExercicioTreinoSeed }[] = [];
-
-    for (const item of planoSeed.exercicios) {
+  for (const diaSeed of DIAS_TREINO_ABCDE) {
+    for (const [index, item] of diaSeed.exercicios.entries()) {
       const existente = await prisma.exercise.findFirst({
         where: { nome: item.nome },
       });
@@ -516,61 +537,90 @@ export async function seedTreinosABCDE(prisma: PrismaClient) {
             },
           });
 
-      exerciciosSalvos.push({ id: exercicio.id, item });
-      totalExercicios += 1;
+      exerciciosDoPlano.push({
+        exercicioId: exercicio.id,
+        dia: diaSeed.dia,
+        tituloDia: diaSeed.tituloDia,
+        ordem: index + 1,
+        item,
+      });
     }
+  }
 
-    const planoExistente = await prisma.workoutPlan.findFirst({
+  const nomesDosPlanosAntigos = DIAS_TREINO_ABCDE.map(
+    (diaSeed, index) =>
+      `Treino ${String.fromCharCode(65 + index)} — ${diaSeed.tituloDia}`,
+  );
+
+  const planoExistente = await prisma.workoutPlan.findFirst({
+    where: {
+      usuarioId: usuarioAlvo.id,
+      nome: NOME_PLANO_ABCDE,
+    },
+    orderBy: { id: 'asc' },
+  });
+
+  const planoTreino = await prisma.$transaction(async (tx) => {
+    await tx.workoutPlan.deleteMany({
       where: {
         usuarioId: usuarioAlvo.id,
-        nome: planoSeed.nome,
+        nome: { in: nomesDosPlanosAntigos },
       },
     });
 
-    const planoTreino = await prisma.$transaction(async (tx) => {
-      const plano = planoExistente
-        ? await tx.workoutPlan.update({
-            where: { id: planoExistente.id },
-            data: {
-              descricao: planoSeed.descricao,
-              ativo: true,
-            },
-          })
-        : await tx.workoutPlan.create({
-            data: {
-              usuarioId: usuarioAlvo.id,
-              nome: planoSeed.nome,
-              descricao: planoSeed.descricao,
-              ativo: true,
-            },
-          });
+    const plano = planoExistente
+      ? await tx.workoutPlan.update({
+          where: { id: planoExistente.id },
+          data: {
+            nome: NOME_PLANO_ABCDE,
+            descricao: DESCRICAO_PLANO_ABCDE,
+            ativo: true,
+          },
+        })
+      : await tx.workoutPlan.create({
+          data: {
+            usuarioId: usuarioAlvo.id,
+            nome: NOME_PLANO_ABCDE,
+            descricao: DESCRICAO_PLANO_ABCDE,
+            ativo: true,
+          },
+        });
 
-      await tx.workoutPlanExercise.deleteMany({
-        where: { planoTreinoId: plano.id },
-      });
+    await tx.workoutPlanExercise.deleteMany({
+      where: { planoTreinoId: plano.id },
+    });
 
-      await tx.workoutPlanExercise.createMany({
-        data: exerciciosSalvos.map(({ id, item }, index) => ({
+    await tx.workoutPlanExercise.createMany({
+      data: exerciciosDoPlano.map(
+        ({ exercicioId, dia, tituloDia, ordem, item }) => ({
           planoTreinoId: plano.id,
-          exercicioId: id,
-          ordem: index + 1,
+          exercicioId,
+          dia,
+          tituloDia,
+          ordem,
           series: item.series,
           repeticoes: item.repeticoes,
           descansoSeg: item.descansoSeg,
           observacoes: item.observacoes,
-        })),
-      });
-
-      return plano;
+        }),
+      ),
     });
 
+    return plano;
+  });
+
+  console.log(
+    `✅ Plano de treino configurado: ID ${planoTreino.id} | ${planoTreino.nome}`,
+  );
+
+  for (const diaSeed of DIAS_TREINO_ABCDE) {
     console.log(
-      `✅ Plano de treino configurado: ID ${planoTreino.id} | ${planoTreino.nome} (${exerciciosSalvos.length} exercícios)`,
+      `   • Dia ${diaSeed.dia} (${diaSeed.tituloDia}): ${diaSeed.exercicios.length} exercícios`,
     );
   }
 
   console.log(
-    `🏋️ Total de exercícios configurados no protocolo ABCDE: ${totalExercicios}`,
+    `🏋️ Total de exercícios configurados no protocolo ABCDE: ${exerciciosDoPlano.length}`,
   );
 }
 

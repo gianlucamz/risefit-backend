@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const workoutExerciseItemSchema = z.object({
     exercicioId: z.number().int().positive(),
+    dia: z.number().int().min(1).max(14).default(1),
+    tituloDia: z.string().trim().max(100).optional().nullable(),
     ordem: z.number().int().positive().optional(),
     series: z.number().int().positive().default(3),
     repeticoes: z.string().trim().min(1).max(50),
