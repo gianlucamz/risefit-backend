@@ -170,7 +170,7 @@ async function main() {
       categoria: ProductCategory.SUPLEMENTOS,
       preco: 129.9,
       estoque: 35,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Whey+Protein+900g',
+      urlImagem: '/uploads/produtos/whey-protein.jpg',
       ativo: true,
     },
     {
@@ -181,7 +181,7 @@ async function main() {
       categoria: ProductCategory.SUPLEMENTOS,
       preco: 89.9,
       estoque: 50,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Creatina+300g',
+      urlImagem: '/uploads/produtos/creatina.jpg',
       ativo: true,
     },
     {
@@ -192,7 +192,7 @@ async function main() {
       categoria: ProductCategory.SUPLEMENTOS,
       preco: 109.9,
       estoque: 25,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Pre-Treino+300g',
+      urlImagem: '/uploads/produtos/pre-treino.jpg',
       ativo: true,
     },
     {
@@ -203,7 +203,7 @@ async function main() {
       categoria: ProductCategory.ACESSORIOS,
       preco: 39.9,
       estoque: 60,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Coqueteleira+600ml',
+      urlImagem: '/uploads/produtos/coqueteleira.avif',
       ativo: true,
     },
     {
@@ -214,7 +214,7 @@ async function main() {
       categoria: ProductCategory.ROUPAS,
       preco: 74.9,
       estoque: 40,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Camiseta+Dry-Fit',
+      urlImagem: '/uploads/produtos/dryfit.webp',
       ativo: true,
     },
     {
@@ -225,7 +225,7 @@ async function main() {
       categoria: ProductCategory.ACESSORIOS,
       preco: 49.9,
       estoque: 30,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Mini+Band+Kit',
+      urlImagem: '/uploads/produtos/miniband.webp',
       ativo: true,
     },
     {
@@ -236,7 +236,7 @@ async function main() {
       categoria: ProductCategory.SUPLEMENTOS,
       preco: 64.9,
       estoque: 45,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=BCAA+120+Caps',
+      urlImagem: '/uploads/produtos/bcaa.webp',
       ativo: true,
     },
     {
@@ -247,7 +247,7 @@ async function main() {
       categoria: ProductCategory.SUPLEMENTOS,
       preco: 79.9,
       estoque: 32,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Glutamina+300g',
+      urlImagem: '/uploads/produtos/glutamina.webp',
       ativo: true,
     },
     {
@@ -258,7 +258,7 @@ async function main() {
       categoria: ProductCategory.SUPLEMENTOS,
       preco: 54.9,
       estoque: 55,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Multivitaminico',
+      urlImagem: '/uploads/produtos/multivitaminico.webp',
       ativo: true,
     },
     {
@@ -269,7 +269,7 @@ async function main() {
       categoria: ProductCategory.SUPLEMENTOS,
       preco: 94.9,
       estoque: 28,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Barras+Proteicas',
+      urlImagem: '/uploads/produtos/caixa-barra.webp',
       ativo: true,
     },
     {
@@ -280,7 +280,7 @@ async function main() {
       categoria: ProductCategory.ROUPAS,
       preco: 69.9,
       estoque: 38,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Regata+Performance',
+      urlImagem: '/uploads/produtos/regata.webp',
       ativo: true,
     },
     {
@@ -291,7 +291,7 @@ async function main() {
       categoria: ProductCategory.ROUPAS,
       preco: 84.9,
       estoque: 24,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Bermuda+Treino',
+      urlImagem: '/uploads/produtos/bermuda.webp',
       ativo: true,
     },
     {
@@ -302,7 +302,7 @@ async function main() {
       categoria: ProductCategory.ACESSORIOS,
       preco: 44.9,
       estoque: 34,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Straps+Pegada',
+      urlImagem: '/uploads/produtos/straps.webp',
       ativo: true,
     },
     {
@@ -313,7 +313,7 @@ async function main() {
       categoria: ProductCategory.ACESSORIOS,
       preco: 34.9,
       estoque: 42,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Corda+de+Pular',
+      urlImagem: '/uploads/produtos/corda.webp',
       ativo: true,
     },
     {
@@ -324,7 +324,7 @@ async function main() {
       categoria: ProductCategory.ACESSORIOS,
       preco: 69.9,
       estoque: 20,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Rolo+Miofascial',
+      urlImagem: '/uploads/produtos/rolo.webp',
       ativo: true,
     },
     {
@@ -335,7 +335,7 @@ async function main() {
       categoria: ProductCategory.BOLSAS_E_MOCHILAS,
       preco: 159.9,
       estoque: 18,
-      urlImagem: 'https://placehold.co/600x600/18181b/ffffff?text=Mochila+35L',
+      urlImagem: '/uploads/produtos/mochila.webp',
       ativo: true,
     },
   ];
