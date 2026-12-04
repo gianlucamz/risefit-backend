@@ -11,7 +11,7 @@ import type { UpdateProductDto } from './dto/update-product.dto.js';
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   private validateId(id: number): number {
     if (!Number.isSafeInteger(id) || id <= 0) {
@@ -21,15 +21,26 @@ export class ProductsService {
     return id;
   }
 
+  private normalizeOptionalText(value?: string | null): string | null | undefined {
+    if (value === undefined) return undefined;
+    if (value === null) return null;
+    const trimmed = value.trim();
+    return trimmed === '' ? null : trimmed;
+  }
+
   async create(dto: CreateProductDto) {
+    const descricao = this.normalizeOptionalText(dto.descricao);
+    const urlImagem = this.normalizeOptionalText(dto.urlImagem);
+
     try {
       return await this.prisma.product.create({
         data: {
-          nome: dto.nome,
-          descricao: dto.descricao,
+          nome: dto.nome.trim(),
+          ...(descricao !== undefined && { descricao }),
+          ...(dto.categoria !== undefined && { categoria: dto.categoria }),
           preco: new Prisma.Decimal(dto.preco),
           ...(dto.estoque !== undefined && { estoque: dto.estoque }),
-          ...(dto.urlImagem !== undefined && { urlImagem: dto.urlImagem }),
+          ...(urlImagem !== undefined && { urlImagem }),
           ...(dto.ativo !== undefined && { ativo: dto.ativo }),
         },
       });
@@ -44,8 +55,9 @@ export class ProductsService {
     }
   }
 
-  findAll() {
+  findAll(incluirInativos = false) {
     return this.prisma.product.findMany({
+      where: incluirInativos ? undefined : { ativo: true },
       orderBy: { id: 'asc' },
     });
   }
@@ -69,10 +81,21 @@ export class ProductsService {
 
     await this.findOne(productId);
 
-    const { preco, ...dados } = dto;
+    const { preco, nome, descricao, urlImagem, categoria, ativo, ...dados } = dto;
+    const descricaoNormalizada = this.normalizeOptionalText(descricao);
+    const urlImagemNormalizada = this.normalizeOptionalText(urlImagem);
 
     const data: Prisma.ProductUpdateInput = {
       ...dados,
+      ...(nome !== undefined && { nome: nome.trim() }),
+      ...(categoria !== undefined && { categoria }),
+      ...(ativo !== undefined && { ativo }),
+      ...(descricaoNormalizada !== undefined && {
+        descricao: descricaoNormalizada,
+      }),
+      ...(urlImagemNormalizada !== undefined && {
+        urlImagem: urlImagemNormalizada,
+      }),
       ...(preco !== undefined && { preco: new Prisma.Decimal(preco) }),
     };
 
@@ -116,4 +139,3 @@ export class ProductsService {
     }
   }
 }
-

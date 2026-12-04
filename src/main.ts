@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { json, urlencoded } from 'express';
+import { join } from 'node:path';
 import { AppModule, ObserveInstrument } from './app.module.js';
 
 (BigInt.prototype as any).toJSON = function () {
@@ -13,6 +14,7 @@ async function bootstrap() {
 
   app.use(json({ limit: '10mb' }));
   app.use(urlencoded({ extended: true, limit: '10mb' }));
+  app.use('/uploads', (await import('express')).static(join(process.cwd(), 'uploads')));
 
   app.enableCors({
     origin: true,
